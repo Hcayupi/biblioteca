@@ -1,0 +1,147 @@
+{% extends "base.html" %} {% block title %}Libros{% endblock %} {% block css %}
+<link
+  href="https://cdn.datatables.net/v/dt/dt-2.3.7/datatables.min.css"
+  rel="stylesheet"
+  integrity="sha384-wCnlGUpaekN+Mtc+qIoipdqIqe2dvC7hWyzVg8wajZ1sxKnVTbnyBd7pyx7JT0Su"
+  crossorigin="anonymous"
+/>
+{% endblock %} {% block content %}
+<div class="mt-3 d-flex justify-content-end">
+  <a class="btn btn-success" href="" data-bs-toggle="modal" data-bs-target="#libroModal">
+    <i class="bi bi-book"></i> Nuevo libro
+  </a>
+</div>
+<div class="card mt-4">
+  <h5 class="card-header bg-success-subtle text-center">Libros</h5>
+  <div class="card-body">
+    <table class="mdl-data-table" id="tabla-libros">
+      <thead>
+        <tr>
+          <th scope="col">Id</th>
+          <th scope="col">Titulo</th>
+          <th scope="col">Autor</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for libro in libros%}
+        <tr>
+          <th scope="row">{{libro.id}}</th>
+          <td>{{libro.title}}</td>
+          <td>{{libro.author}}</td>
+          <td>
+            <div class="d-flex gap-2 justify-content-center">
+              <a
+                class="btn btn-sm btn-warning bi bi-pencil-square"
+                href="{% url 'books_update' libro.id%}"
+              ></a>
+
+                <a
+                  class="btn btn-sm btn-danger bi bi-trash delete-btn"
+                  href="#"
+                  data-url="{% url 'books_delete' libro.id %}"
+                  data-title="{{ libro.title }}"
+                ></a>
+
+            </div>
+          </td>
+        </tr>
+        {%empty%}
+        <tr>
+          <th class="text-center" scope="row" colspan="5">No hay libros</th>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<div class="modal fade" id="libroModal" tabindex="-1" aria-labelledby="bookModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form  action="{% if modo == 'crear' %}{% url 'books_create' %}{% endif %}"method="POST" novalidate>
+                {% csrf_token %}
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="bookModalLabel">
+                {% if modo == "crear" %}
+                    Nuevo Libro
+                {% else %}
+                    Editar Libro
+                {% endif %}
+                </h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="{{ form.title.id_for_label }}" class="form-label">Título</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <div class="text-danger small">
+                            {{ form.title.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="{{ form.author.id_for_label }}" class="form-label">Autor</label>
+                    {{ form.author }}
+                    {% if form.author.errors %}
+                        <div class="text-danger small">
+                            {{ form.author.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+            </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %} 
+
+
+{% block script %}
+<script
+  src="https://code.jquery.com/jquery-3.7.1.js"
+  integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
+  crossorigin="anonymous"
+></script>
+<script
+  src="https://cdn.datatables.net/v/dt/dt-2.3.7/datatables.min.js"
+  integrity="sha384-aQ8I1X2x8U0AR8D7C4Ah0OvZlwMslQdN5YDAQBA56jXrrhcECijs/i7H+5DDrlV1"
+  crossorigin="anonymous"
+></script>
+<script>
+  new DataTable('#tabla-libros', {
+    language: {
+       url: 'https://cdn.datatables.net/plug-ins/2.3.7/i18n/es-CL.json'
+    },
+  });
+</script>
+
+
+{% if mostrar_modal %}
+<script>
+
+document.addEventListener("DOMContentLoaded", function(){
+
+    var modal = new bootstrap.Modal(
+        document.getElementById('libroModal')
+    );
+
+    modal.show();
+});
+
+</script>
+{% endif %}
+
+{% endblock %}
+
+
+
+

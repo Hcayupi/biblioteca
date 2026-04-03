@@ -1,0 +1,97 @@
+{%load static%}
+<html lang="es">
+  <head>
+    <title>Login</title>
+    <meta charset="utf-8" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{%static 'login/css/style.css' %}" />
+  </head>
+
+  <body class="bg-dark">
+    <section class="vh-100 gradient-custom">
+      <div class="container py-5 h-100">
+        <div class="row d-flex justify-content-center align-items-center h-100">
+          <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+            <div
+              class="card bg-secondary bg-gradient text-white"
+              style="border-radius: 1rem"
+            >
+              <div class="card-body p-5 text-center">
+                <div class="mb-md-5 mt-md-4 pb-5">
+                  <h2 class="fw-bold mb-2 text-uppercase">Login</h2>
+                  <p class="text-white-50 mb-5">
+                       Por favor ingrese usuario y contraseña!
+                  </p>
+                  <form method="POST" novalidate>
+                    {% csrf_token %}
+                    <div
+                      data-mdb-input-init
+                      class="form-outline form-white mb-4"
+                    >
+                      {{login_form.username}} {{login_form.username.label_tag}}
+                    </div>
+
+                    <div
+                      data-mdb-input-init
+                      class="form-outline form-white mb-4"
+                    >
+                      {{login_form.password}} {{login_form.password.label_tag}}
+                    </div>
+
+                    <p class="small mb-5 pb-lg-2">
+                      <a class="text-white-50" href="#!">Olvidó su contraseña?</a>
+                    </p>
+
+                    <button
+                      data-mdb-button-init
+                      data-mdb-ripple-init
+                      class="btn btn-outline-light btn-lg px-5"
+                      type="submit"
+                    >
+                      Login
+                    </button>
+
+                    {% if messages %}
+                    <div class="invalid-feedback d-block text-white mt-3">
+                      {% for message in messages %} 
+                            {% if forloop.first %} 
+                              {{message }} 
+                            {% endif %} 
+                      {% endfor %}
+                    </div>
+                    {% endif %}
+                  </form>
+                  <div
+                    class="d-flex justify-content-center text-center mt-4 pt-1"
+                  >
+                    <a href="#!" class="text-white"
+                      ><i class="fab fa-facebook-f fa-lg"></i
+                    ></a>
+                    <a href="#!" class="text-white"
+                      ><i class="fab fa-twitter fa-lg mx-4 px-2"></i
+                    ></a>
+                    <a href="#!" class="text-white"
+                      ><i class="fab fa-google fa-lg"></i
+                    ></a>
+                  </div>
+                </div>
+
+                <div>
+                  <p class="mb-0">
+                    No tienes una cuenta
+                    <a href="{% url 'register'%}" class="text-white-50 fw-bold">Registrate</a>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

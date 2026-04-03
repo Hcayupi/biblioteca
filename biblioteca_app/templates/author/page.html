@@ -1,0 +1,67 @@
+{%extends "base.html"%}
+{%load static%}
+{%block title %} Autores {% endblock%}
+
+{%block css %}
+    <link href= "{%static 'css/tabulator.min.css'%}" rel="stylesheet"/>
+{%endblock%}
+
+{%block content%}
+
+    {%include "author/content.html"%}
+
+{%endblock%}
+
+
+{%block script%}
+<script src="{% static 'js/tabulator.min.js' %}"></script>
+
+{% if mostrar_modal %}
+<script>
+
+document.addEventListener("DOMContentLoaded", function(){
+
+    var modal = new bootstrap.Modal(
+        document.getElementById('autorModal')
+    );
+
+    modal.show();
+
+});
+
+</script>
+{% endif %}
+
+<script>
+ /**   //define data array
+var tabledata = [
+    {% for autor in autores%}
+         {
+          id:"{{autor.id}}", 
+          name:"{{autor.name}}", 
+          created_at:"{{autor.created_at}}"
+        }{% if not forloop.last %},{% endif %}
+    {%endfor%}
+];**/
+
+/**document.addEventListener("DOMContentLoaded", function(){
+
+    var table = new Tabulator("#example-table", {
+
+        ajaxURL: "/api/authors/",
+
+        layout: "fitColumns",
+
+        columns: [
+            {title:"ID", field:"id"},
+            {title:"Nombre", field:"name"},
+            {title:"Fecha creación", field:"created_at"},
+            {title:"Fecha actualización", field:"updated_at"},
+        ],
+
+    });
+
+});**/
+</script>
+
+{%endblock%}

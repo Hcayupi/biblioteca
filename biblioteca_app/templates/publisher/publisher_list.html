@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Publicaciones{% endblock %}
+
+{% block css %}
+<link href="https://unpkg.com/tabulator-tables@6.4.0/dist/css/tabulator.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="mt-3 d-flex justify-content-end">
+    <a class="btn btn-success" href="" data-bs-toggle="modal" data-bs-target="#publisherModal">
+        <i class="bi bi-arrow-up-square-fill"></i> Nueva Publicación
+    </a>
+</div>
+<div class="card mt-4">
+    <div class="card-header bg-info">
+        Publicaciones
+    </div>
+    <div class="card-body">
+        <div id="tabla-publishers"></div>
+        {{ publishers|json_script:"publishers-data" }}
+    </div>
+</div>
+
+<div class="modal fade" id="publisherModal" tabindex="-1" aria-labelledby="publisherModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form  action="{% if modo == 'crear' %}{% url 'publisher' %}{% endif %}"method="POST" novalidate>
+                {% csrf_token %}
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="publisherModalLabel">
+                {% if modo == "crear" %}
+                    Nueva Publicación
+                {% else %}
+                    Editar Publicación
+                {% endif %}
+                </h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="{{ form_publisher.name.id_for_label }}" class="form-label">Nombre Publicación</label>
+                    {{ form_publisher.name }}
+                    {% if form_publisher.name.errors %}
+                        <div class="text-danger small">
+                            {{ form_publisher.name.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                    <div class="mb-3">
+                    <label for="{{ form_publisher.books.id_for_label }}" class="form-label">Libros</label>
+                    <div class="form-text">Puedes selecionar uno o varios libros (Ctrl + Click).</div>
+                    {{ form_publisher.books }}
+                    {% if form_publisher.books.errors %}
+                        <div class="text-danger small">
+                            {{ form_publisher.books.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+            </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+
+
+
+{% block script %}
+<script type="text/javascript" src="https://unpkg.com/tabulator-tables@6.4.0/dist/js/tabulator.min.js"></script>
+<script>
+    const publishersData = JSON.parse(document.getElementById("publishers-data").textContent);
+
+    const editUrlBase = "{% url 'publisher_update' 0 %}";
+    const deleteUrlBase = "{% url 'publisher_delete' 0 %}";
+
+    function urlConId(baseUrl, id) {
+        return baseUrl.replace("/0/", `/${id}/`);
+    }
+
+    new Tabulator("#tabla-publishers", {
+    data: publishersData,
+    layout: "fitColumns",
+    responsiveLayout: "collapse",
+    pagination: true,
+    paginationSize: 10,
+    placeholder: "No hay publishers.",
+
+    columns: [
+        { title: "ID", field: "id", width: 90, sorter: "number" },
+        { title: "Nombre", field: "name", sorter: "string" },
+        { title: "Cantidad de Libros", field: "total_libros", sorter: "number" },
+        {
+            title: "Acciones",
+            hozAlign: "right",
+            width: 220,
+            formatter: function (cell) {
+                const row = cell.getRow().getData();
+                const editUrl = urlConId(editUrlBase, row.id);
+                const deleteUrl = urlConId(deleteUrlBase, row.id);  
+                return `
+                        <div class="d-inline-flex gap-2">
+                            <a 
+                            class="btn btn-sm btn-warning bi bi-pencil-square" 
+                            href="${editUrl}"
+                            ></a>
+                            <a 
+                            class="btn btn-sm btn-danger bi bi-trash  delete-btn" 
+                            href=""
+                            data-url = "${deleteUrl}"
+                            data-text ="Se eliminará ${row.name}. Esta acción no se puede revertir"
+                            data-title = "${row.name}"
+                            ></a>
+                        </div>
+                    `;
+            }
+        }
+    ],
+});
+
+</script>
+{% if mostrar_modal %}
+<script>
+
+document.addEventListener("DOMContentLoaded", function(){
+
+    var modal = new bootstrap.Modal(
+        document.getElementById('publisherModal')
+    );
+
+    modal.show();
+});
+
+</script>
+{% endif %}
+{% endblock %}

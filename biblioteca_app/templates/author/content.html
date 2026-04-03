@@ -1,0 +1,95 @@
+<!--<div id="example-table"></div>
+<br />- -->
+
+<div class="d-flex justify-content-end">
+  <a
+    class="btn btn-success bi-person-fill-add mt-3"
+    href="{% url 'authors_create'%}">
+    Nuevo autor
+  </a>
+
+</div>
+<div class="card mt-4">
+  <h5 class="card-header bg-success-subtle text-center">Autores</h5>
+  <div class="card-body">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Id</th>
+          <th scope="col">Nombre</th>
+          <th scope="col">Fecha registro</th>
+          <th scope="col">Fecha Actualización</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for autor in autores%}
+        <tr>
+          <th scope="row">{{autor.id}}</th>
+          <td>{{autor.name}}</td>
+          <td>{{autor.created_at}}</td>
+          <td>{{autor.updated_at}}</td>
+          <td>
+            <div class="d-flex gap-2 justify-content-center">
+           <a
+                class="btn btn-sm btn-warning bi bi-pencil-square"
+                href="{% url 'authors_update' autor.id%}"
+              ></a>
+              <a
+                class="btn btn-sm btn-danger bi bi-trash delete-btn"
+                href = "#"
+                data-url="{% url 'authors_delete' autor.id%}"
+                data-title="{{ autor.name }}"
+              ></a>
+            </div>
+          </td>
+        </tr>
+        {%empty%}
+        <tr>
+          <th class="text-center" scope="row" colspan="5">No hay registros</th>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<div class="modal fade" id="autorModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{% if modo == "crear" %}
+                                        Nuevo autor
+                                    {% else%}
+                                        Editar autor
+                                    {%endif%}</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form method="POST" novalidate>
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        {{ form.name.label_tag }} 
+                        {{ form.name }} 
+                        
+                        {% if form.name.errors %}
+                          <div class="text-danger small">
+                            {{ form.name.errors }}
+                          </div>
+                        {% endif %}
+                    </div>
+                    
+                </div>
+                <div class="modal-footer">
+                    <div class="d-flex justify-content-end">
+                          <button type="submit" class="btn btn-primary">
+                            Enviar
+                          </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
